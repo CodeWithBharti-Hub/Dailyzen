@@ -42,8 +42,7 @@ def register_view(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            UserProfile.objects.create(user=user)
-            DailyStreak.objects.create(user=user)
+            
             login(request, user)
             messages.success(request, f'Welcome {user.username}! Tumhara safar shuru hota hai aaj se! 🎉')
             return redirect('dashboard')
