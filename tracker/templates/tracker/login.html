@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login — DailyZen</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0d0f14;color:#e8eaf2;font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.auth-box{background:#161921;border:1px solid #2a2f3f;border-radius:20px;padding:40px;width:100%;max-width:400px;}
+.auth-logo{text-align:center;font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px;background:linear-gradient(135deg,#7c5cfc,#e05cfc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.auth-sub{text-align:center;color:#8891aa;font-size:14px;margin-bottom:30px;}
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:12px;font-weight:600;color:#8891aa;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.form-input{width:100%;background:#1e2230;border:1px solid #2a2f3f;border-radius:10px;padding:12px 14px;color:#e8eaf2;font-size:14px;outline:none;transition:border-color 0.2s;font-family:'DM Sans',sans-serif;}
+.form-input:focus{border-color:#7c5cfc;}
+.btn-primary{width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;background:linear-gradient(135deg,#7c5cfc,#e05cfc);color:white;margin-top:8px;transition:all 0.2s;}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);}
+.auth-link{text-align:center;margin-top:20px;font-size:13px;color:#8891aa;}
+.auth-link a{color:#7c5cfc;}
+.error{color:#fc5c7d;font-size:12px;margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="auth-box">
+  <div class="auth-logo">🌿 DailyZen</div>
+  <div class="auth-sub">Welcome back! Apni journey continue karo 🚀</div>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label class="form-label">{{ field.label }}</label>
+      <input class="form-input" type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" {% if field.value %}value="{{ field.value }}"{% endif %}>
+      {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    {% if form.non_field_errors %}<div class="error" style="margin-bottom:12px;">{{ form.non_field_errors }}</div>{% endif %}
+    <button type="submit" class="btn-primary">Login Karo ✨</button>
+  </form>
+  <div class="auth-link">Naya account? <a href="{% url 'register' %}">Register karo</a></div>
+</div>
+</body>
+</html>

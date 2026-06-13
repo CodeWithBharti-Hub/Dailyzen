@@ -1,0 +1,67 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Tasks{% endblock %}
+{% block page_title %}✅ Custom Tasks{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Naya Task Add Karo</div>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Add Karo</button>
+      </form>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Pending Tasks</div><span class="tag tag-orange">{{ pending|length }}</span></div>
+      {% for task in pending %}
+      <div class="log-item" id="task-{{ task.id }}">
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:500;">{{ task.title }}</div>
+          <div class="log-meta">
+            {% if task.priority == 'high' %}<span class="tag tag-red">🔴 High</span>{% elif task.priority == 'medium' %}<span class="tag tag-orange">🟡 Medium</span>{% else %}<span class="tag tag-green">🟢 Low</span>{% endif %}
+            {% if task.due_date %} · {{ task.due_date }}{% endif %}
+          </div>
+          {% if task.description %}<div style="font-size:12px;color:var(--text2);margin-top:4px;">{{ task.description }}</div>{% endif %}
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm btn-success" onclick="completeTask({{ task.id }})">✓</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteTask({{ task.id }})">✕</button>
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align:center;color:var(--text2);padding:20px;">Koi pending task nahi! 🎉</div>
+      {% endfor %}
+    </div>
+    {% if completed %}
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Completed Tasks ✅</div>
+      {% for task in completed %}
+      <div class="log-item" style="opacity:0.6;">
+        <div><div style="font-size:14px;text-decoration:line-through;">{{ task.title }}</div><div class="log-meta">{{ task.completed_at|date:"d M Y" }}</div></div>
+        <span style="color:var(--green);">✓</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+function getCookie(n){let v=document.cookie.match('(^|;) ?'+n+'=([^;]*)(;|$)');return v?v[2]:null;}
+function completeTask(id) {
+  fetch(`/tasks/complete/${id}/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}})
+    .then(r=>r.json()).then(()=>{const el=document.getElementById('task-'+id);el.style.opacity='0';setTimeout(()=>el.remove(),300);});
+}
+function deleteTask(id) {
+  fetch(`/tasks/delete/${id}/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}})
+    .then(r=>r.json()).then(()=>{const el=document.getElementById('task-'+id);el.style.opacity='0';setTimeout(()=>el.remove(),300);});
+}
+{% endblock %}

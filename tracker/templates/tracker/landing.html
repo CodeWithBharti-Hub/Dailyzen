@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DailyZen — Apni Zindagi Organize Karo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--accent:#7c5cfc;--accent2:#e05cfc;--accent3:#5cdffc;--gold:#f5c842;--bg:#0d0f14;--text:#e8eaf2;--text2:#8891aa;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(124,92,252,0.15),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.hero::after{content:'';position:absolute;width:300px;height:300px;background:radial-gradient(circle,rgba(224,92,252,0.1),transparent 70%);top:20%;right:10%;pointer-events:none;}
+.logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:60px;}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(36px,8vw,72px);font-weight:800;line-height:1.1;margin-bottom:20px;}
+.hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{font-size:18px;color:var(--text2);max-width:540px;margin:0 auto 40px;line-height:1.7;}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.btn{padding:14px 28px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;border:none;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,92,252,0.4);}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.2);color:var(--text);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.features{max-width:1100px;margin:0 auto;padding:80px 20px;}
+.features-title{text-align:center;font-family:'Syne',sans-serif;font-size:36px;font-weight:800;margin-bottom:12px;}
+.features-sub{text-align:center;color:var(--text2);margin-bottom:50px;font-size:16px;}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+.feature-card{background:#161921;border:1px solid #2a2f3f;border-radius:16px;padding:20px;transition:all 0.2s;}
+.feature-card:hover{border-color:var(--accent);transform:translateY(-4px);}
+.feature-icon{font-size:28px;margin-bottom:12px;}
+.feature-card h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;}
+.feature-card p{font-size:13px;color:var(--text2);line-height:1.5;}
+.footer{text-align:center;padding:40px 20px;color:var(--text2);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo">🌿 DailyZen</div>
+  <h1>Apni Zindagi Ko<br><span>Organize Karo</span></h1>
+  <p>Sleep, exercise, meals, water, mood — sab kuch ek jagah track karo. Aur apni best life jiyo! 🚀</p>
+  <div class="hero-btns">
+    <a href="{% url 'register' %}" class="btn btn-primary">🌟 Shuru Karo — Free!</a>
+    <a href="{% url 'login' %}" class="btn btn-outline">Login Karo</a>
+  </div>
+</div>
+<div class="features">
+  <h2 class="features-title">Sab Kuch Ek Jagah</h2>
+  <p class="features-sub">16 powerful features jo tumhari daily life ko transform kar denge</p>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feature-icon">😴</div><h3>Sleep Tracker</h3><p>Circadian rhythm science ke saath apni neend ko optimize karo</p></div>
+    <div class="feature-card"><div class="feature-icon">💪</div><h3>Exercise Log</h3><p>Custom workouts track karo — cardio, strength, yoga sab</p></div>
+    <div class="feature-card"><div class="feature-icon">🥗</div><h3>Meal Reminder</h3><p>Sahi waqt par sahi khaana — calories bhi track karo</p></div>
+    <div class="feature-card"><div class="feature-icon">💧</div><h3>Water Tracker</h3><p>Hydration goals set karo, ek-ek glass count karo</p></div>
+    <div class="feature-card"><div class="feature-icon">😊</div><h3>Mood Journal</h3><p>Daily mood check-in se apni mental health monitor karo</p></div>
+    <div class="feature-card"><div class="feature-icon">📔</div><h3>Gratitude Journal</h3><p>3 cheezein roz likho jo tumhe khushi deti hain</p></div>
+    <div class="feature-card"><div class="feature-icon">✅</div><h3>Custom Tasks</h3><p>Apna koi bhi kaam add karo with priority & deadlines</p></div>
+    <div class="feature-card"><div class="feature-icon">🎯</div><h3>Challenges</h3><p>7, 21, ya 30 din ke challenges accept karo</p></div>
+    <div class="feature-card"><div class="feature-icon">🔥</div><h3>Daily Streaks</h3><p>Har roz check-in karo, streak badhao, habit banao</p></div>
+    <div class="feature-card"><div class="feature-icon">🏅</div><h3>XP + Badges</h3><p>Points kamao, level up karo, badges unlock karo</p></div>
+    <div class="feature-card"><div class="feature-icon">🐣</div><h3>Virtual Pet</h3><p>Apna pet grow karo — egg se phoenix tak!</p></div>
+    <div class="feature-card"><div class="feature-icon">📊</div><h3>Progress Charts</h3><p>30-day visual charts se dekho apni growth</p></div>
+    <div class="feature-card"><div class="feature-icon">🧘</div><h3>Breathing Timer</h3><p>4-7-8 technique se anxiety dur karo (Dashboard pe)</p></div>
+    <div class="feature-card"><div class="feature-icon">🍅</div><h3>Pomodoro Timer</h3><p>Focus sessions aur breaks ke saath kaam karo</p></div>
+    <div class="feature-card"><div class="feature-icon">🔔</div><h3>Smart Alarms</h3><p>Har kaam ke liye alag alarm set karo</p></div>
+    <div class="feature-card"><div class="feature-icon">💬</div><h3>Daily Quotes</h3><p>Roz ek naya motivation quote tumhara intezaar kar raha hai</p></div>
+  </div>
+</div>
+<div class="footer">Made with ❤️ for a healthier, happier you · DailyZen 2025</div>
+</body>
+</html>

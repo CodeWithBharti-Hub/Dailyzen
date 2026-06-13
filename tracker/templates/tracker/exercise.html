@@ -1,0 +1,38 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Exercise Tracker{% endblock %}
+{% block page_title %}💪 Exercise Tracker{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Workout Log Karo</div>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Log Karo +15 XP</button>
+      </form>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Exercise History</div><span class="tag tag-green">Total: {{ total_mins }} min</span></div>
+      {% for log in logs %}
+      <div class="log-item">
+        <div>
+          <div style="font-size:14px;font-weight:500;">{{ log.date }} — {{ log.get_exercise_type_display }}</div>
+          <div class="log-meta">{{ log.duration_minutes }} min · {{ log.calories_burned }} kcal</div>
+        </div>
+        <span class="tag tag-green">+15 XP</span>
+      </div>
+      {% empty %}
+      <div style="text-align:center;color:var(--text2);padding:20px;">Pehla workout log karo! 💪</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

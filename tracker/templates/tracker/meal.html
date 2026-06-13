@@ -1,0 +1,43 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Meal Tracker{% endblock %}
+{% block page_title %}🥗 Meal Tracker{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Meal Log Karo</div>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Log Karo +5 XP</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Aaj Ki Calories</div></div>
+      <div style="font-size:48px;font-family:'Syne',sans-serif;font-weight:800;text-align:center;color:var(--orange);">{{ today_calories }}</div>
+      <div style="text-align:center;color:var(--text2);font-size:13px;">kcal consumed today</div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Meal History</div>
+      {% for log in logs %}
+      <div class="log-item">
+        <div>
+          <div style="font-size:14px;font-weight:500;">{{ log.meal_name }}</div>
+          <div class="log-meta">{{ log.date }} · {{ log.get_meal_type_display }} · {{ log.time_eaten|time:"H:i" }}</div>
+        </div>
+        <span class="tag tag-orange">{{ log.calories }} kcal</span>
+      </div>
+      {% empty %}
+      <div style="text-align:center;color:var(--text2);padding:20px;">Pehla meal log karo! 🥗</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

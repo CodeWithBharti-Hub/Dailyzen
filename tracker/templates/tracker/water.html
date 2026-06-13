@@ -1,0 +1,71 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Water Tracker{% endblock %}
+{% block page_title %}💧 Water Tracker{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card" style="text-align:center;">
+      <div class="card-title" style="margin-bottom:20px;">Aaj Ka Pani</div>
+      <div style="font-size:72px;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent3);" id="glasses-count">{{ water_log.glasses }}</div>
+      <div style="color:var(--text2);margin-bottom:20px;">of <span id="goal-count">{{ water_log.goal_glasses }}</span> glasses</div>
+      <div class="progress-bar-bg" style="margin-bottom:20px;height:12px;">
+        <div class="progress-bar progress-blue" id="water-progress" style="width:{{ water_log.percentage }}%;"></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-bottom:16px;">
+        <button class="btn btn-primary" onclick="updateWater('add')" style="font-size:20px;padding:14px 28px;">+ Glass</button>
+        <button class="btn btn-outline" onclick="updateWater('remove')" style="padding:14px 20px;">- Glass</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:center;">
+        <span style="color:var(--text2);font-size:13px;">Daily Goal:</span>
+        <input type="number" id="goal-input" value="{{ water_log.goal_glasses }}" min="1" max="20" style="width:60px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px;color:var(--text);text-align:center;">
+        <button class="btn btn-outline btn-sm" onclick="updateGoal()">Set</button>
+      </div>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,rgba(92,223,252,0.1),transparent);">
+      <div class="card-title" style="margin-bottom:12px;">💡 Hydration Tips</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.9;">
+        💧 Din mein <strong>8 glasses</strong> (2L) minimum<br>
+        🌅 Subah uthke pehla kaam — ek glass paani<br>
+        🏃 Exercise ke baad extra paani zaroori<br>
+        ☕ Chai/coffee ke baad ek glass balance karo<br>
+        🌙 Sone se 1 ghanta pehle mat piyo zyada
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Hafte Ka History</div>
+      <canvas id="waterChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{% endblock %}
+{% block extra_js %}
+const weekLogs = {{ week_logs|safe }};
+const wCtx = document.getElementById('waterChart').getContext('2d');
+new Chart(wCtx, {
+  type:'bar',
+  data:{
+    labels: weekLogs.map(d=>d.day),
+    datasets:[{label:'Glasses',data:weekLogs.map(d=>d.glasses),backgroundColor:'rgba(92,223,252,0.6)',borderRadius:8}]
+  },
+  options:{responsive:true,plugins:{legend:{labels:{color:'#8891aa'}}},scales:{x:{ticks:{color:'#8891aa'},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#8891aa'},grid:{color:'rgba(255,255,255,0.05)'},beginAtZero:true}}}
+});
+
+function getCookie(n){let v=document.cookie.match('(^|;) ?'+n+'=([^;]*)(;|$)');return v?v[2]:null;}
+
+function updateWater(action) {
+  fetch('/water/', {method:'POST', headers:{'X-CSRFToken':getCookie('csrftoken'),'Content-Type':'application/x-www-form-urlencoded'},body:`action=${action}`})
+    .then(r=>r.json()).then(d=>{
+      document.getElementById('glasses-count').textContent = d.glasses;
+      document.getElementById('water-progress').style.width = d.percent+'%';
+    });
+}
+
+function updateGoal() {
+  const goal = document.getElementById('goal-input').value;
+  fetch('/water/', {method:'POST', headers:{'X-CSRFToken':getCookie('csrftoken'),'Content-Type':'application/x-www-form-urlencoded'},body:`action=set_goal&goal=${goal}`})
+    .then(r=>r.json()).then(d=>{ document.getElementById('goal-count').textContent = d.goal; });
+}
+{% endblock %}

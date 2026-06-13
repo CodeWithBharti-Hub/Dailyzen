@@ -1,0 +1,64 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Challenges{% endblock %}
+{% block page_title %}🎯 Challenges{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Naya Challenge Shuru Karo</div>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Challenge Accept Karo! 🎯</button>
+      </form>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Active Challenges 🔥</div>
+      {% for ch in active %}
+      <div style="background:var(--surface2);border-radius:12px;padding:16px;margin-bottom:12px;" id="ch-{{ ch.id }}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:15px;">{{ ch.title }}</strong>
+          <span class="tag tag-purple">{{ ch.challenge_type }} day</span>
+        </div>
+        <div style="color:var(--text2);font-size:12px;margin-bottom:8px;">Started: {{ ch.start_date }} · End: {{ ch.end_date }}</div>
+        <div class="progress-bar-bg" style="margin-bottom:10px;">
+          <div class="progress-bar progress-purple" id="ch-bar-{{ ch.id }}" style="width:{{ ch.progress_percent }}%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span id="ch-days-{{ ch.id }}" style="font-size:13px;color:var(--text2);">{{ ch.days_completed }}/{{ ch.challenge_type }} days complete</span>
+          <button class="btn btn-sm btn-success" onclick="checkIn({{ ch.id }})">✓ Aaj ka check-in</button>
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align:center;color:var(--text2);padding:20px;">Koi active challenge nahi. Shuru karo! 🎯</div>
+      {% endfor %}
+    </div>
+    {% if completed %}
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Completed 🏆</div>
+      {% for ch in completed %}
+      <div class="log-item"><div><strong>{{ ch.title }}</strong><div class="log-meta">{{ ch.challenge_type }} days · Completed!</div></div><span style="color:var(--gold);">🏆</span></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+function getCookie(n){let v=document.cookie.match('(^|;) ?'+n+'=([^;]*)(;|$)');return v?v[2]:null;}
+function checkIn(id) {
+  fetch(`/challenges/checkin/${id}/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}})
+    .then(r=>r.json()).then(d=>{
+      document.getElementById('ch-days-'+id).textContent = d.days+' days complete';
+      document.getElementById('ch-bar-'+id).style.width = d.percent+'%';
+      if(!d.active){document.getElementById('ch-'+id).style.opacity='0.5';}
+    });
+}
+{% endblock %}

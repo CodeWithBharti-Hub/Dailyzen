@@ -1,0 +1,64 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Mood Tracker{% endblock %}
+{% block page_title %}😊 Mood Tracker{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Aaj Ka Mood Log Karo</div>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Log Karo +5 XP</button>
+      </form>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,rgba(61,252,160,0.08),transparent);">
+      <div class="card-title" style="margin-bottom:12px;">💡 Mental Health Tips</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.9;">
+        😊 Apni feelings ko <strong>judge mat karo</strong> — sab valid hain<br>
+        🧘 Stress mein 4-7-8 breathing try karo<br>
+        🚶 Roz 20 min walk mood 50% improve karta hai<br>
+        📔 Gratitude journal anxiety kam karta hai<br>
+        👥 Kisi trusted insaan se baat karo zaroor
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Mood History (30 days)</div>
+      <canvas id="moodChart" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Recent Logs</div>
+      {% for log in logs|slice:":7" %}
+      <div class="log-item">
+        <div style="font-size:24px;">{{ log.get_mood_emoji }}</div>
+        <div style="flex:1;margin-left:12px;">
+          <div style="font-size:14px;font-weight:500;">{{ log.get_mood_display }}</div>
+          {% if log.notes %}<div class="log-meta">"{{ log.notes }}"</div>{% endif %}
+        </div>
+        <div class="log-meta">{{ log.date }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{% endblock %}
+{% block extra_js %}
+const moodData = {{ mood_data|safe }};
+const mCtx = document.getElementById('moodChart').getContext('2d');
+new Chart(mCtx, {
+  type:'line',
+  data:{
+    labels:moodData.map(d=>d.date),
+    datasets:[{label:'Mood',data:moodData.map(d=>d.mood),borderColor:'#3dfca0',backgroundColor:'rgba(61,252,160,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#3dfca0',pointRadius:4}]
+  },
+  options:{responsive:true,plugins:{legend:{labels:{color:'#8891aa'}}},scales:{x:{ticks:{color:'#8891aa',maxRotation:45},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#8891aa',callback:v=>{const e={1:'😢',2:'😟',3:'😐',4:'😊',5:'🤩'};return e[v]||v;}},grid:{color:'rgba(255,255,255,0.05)'},min:0,max:5}}}
+});
+{% endblock %}

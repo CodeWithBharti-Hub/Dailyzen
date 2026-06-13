@@ -1,0 +1,51 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Sleep Tracker{% endblock %}
+{% block page_title %}😴 Sleep Tracker{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Log Karo Apni Neend</div>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% for e in field.errors %}<div style="color:#fc5c7d;font-size:12px;">{{ e }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save Karo +10 XP</button>
+      </form>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,rgba(124,92,252,0.1),transparent);">
+      <div class="card-title" style="margin-bottom:12px;">💡 Circadian Rhythm Tips</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.8;">
+        🌙 <strong>7-9 ghante</strong> neend ideal hai adults ke liye<br>
+        ⏰ <strong>Same time</strong> pe sona aur uthna best hai<br>
+        📱 <strong>Screen-off</strong> 1 ghanta pehle sone se<br>
+        ☀️ <strong>Subah dhoop</strong> mein jaana circadian rhythm fix karta hai<br>
+        🌡️ <strong>Thanda kamra</strong> achi neend deta hai (18-20°C)
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Sleep History</div><span class="tag tag-purple">Avg: {{ avg_sleep }}h</span></div>
+      {% for log in logs %}
+      <div class="log-item">
+        <div>
+          <div style="font-size:14px;font-weight:500;">{{ log.date }} — {{ log.duration_hours }}h</div>
+          <div class="log-meta">Bedtime: {{ log.bedtime|time:"H:i" }} · Wake: {{ log.wake_time|time:"H:i" }}</div>
+        </div>
+        <div>
+          {% for i in "12345" %}{% if forloop.counter <= log.quality %}⭐{% endif %}{% endfor %}
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align:center;color:var(--text2);padding:20px;">Abhi koi log nahi 😴</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

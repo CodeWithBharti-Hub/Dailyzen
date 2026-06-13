@@ -1,0 +1,38 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Gratitude Journal{% endblock %}
+{% block page_title %}📔 Gratitude Journal{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card" style="background:linear-gradient(135deg,rgba(245,200,66,0.08),rgba(252,140,61,0.05));">
+      <div class="card-title" style="margin-bottom:6px;">3 Cheezein Jinka Shukar Karo</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:20px;">Gratitude se zindagi roshan hoti hai 🌟</div>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Shukar Ada Karo +10 XP</button>
+      </form>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Previous Entries</div>
+      {% for log in logs %}
+      <div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:8px;font-weight:700;text-transform:uppercase;">{{ log.date }}</div>
+        <div style="font-size:14px;margin-bottom:4px;">🙏 {{ log.item1 }}</div>
+        {% if log.item2 %}<div style="font-size:14px;margin-bottom:4px;">🙏 {{ log.item2 }}</div>{% endif %}
+        {% if log.item3 %}<div style="font-size:14px;">🙏 {{ log.item3 }}</div>{% endif %}
+      </div>
+      {% empty %}
+      <div style="text-align:center;color:var(--text2);padding:20px;">Pehli entry karo! 📔</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

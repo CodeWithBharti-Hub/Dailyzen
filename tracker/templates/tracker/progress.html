@@ -1,0 +1,98 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Progress{% endblock %}
+{% block page_title %}📊 Weekly Progress{% endblock %}
+{% block content %}
+
+<!-- Stats Row -->
+<div class="grid-4" style="margin-bottom:20px;">
+  <div class="stat-card">
+    <div class="stat-label">🔥 Current Streak</div>
+    <div class="stat-value" style="color:var(--orange);">{{ streak.current_streak }}</div>
+    <div class="stat-sub">Longest: {{ streak.longest_streak }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">⚡ Total XP</div>
+    <div class="stat-value" style="color:var(--gold);">{{ profile.xp_points }}</div>
+    <div class="stat-sub">Level {{ profile.level }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">✅ Tasks Done</div>
+    <div class="stat-value" style="color:var(--green);">{{ total_tasks_done }}</div>
+    <div class="stat-sub">Total completed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">💪 Workouts</div>
+    <div class="stat-value" style="color:var(--accent3);">{{ total_exercise_logs }}</div>
+    <div class="stat-sub">{{ total_meal_logs }} meals tracked</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-title" style="margin-bottom:16px;">30-Day Overview</div>
+  <canvas id="mainChart" height="120"></canvas>
+</div>
+
+<div class="grid-2">
+  <!-- Badges -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:16px;">🏅 Tumhare Badges</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      {% if badges %}
+      {% for badge in badges %}
+      <div style="background:linear-gradient(135deg,rgba(245,200,66,0.15),rgba(252,140,61,0.1));border:1px solid rgba(245,200,66,0.3);border-radius:12px;padding:10px 14px;text-align:center;">
+        <div style="font-size:24px;">
+          {% if badge == '7_day_streak' %}🔥
+          {% elif badge == '21_day_streak' %}💎
+          {% elif badge == '30_day_streak' %}👑
+          {% elif badge == 'water_goal' %}💧
+          {% else %}🏅{% endif %}
+        </div>
+        <div style="font-size:11px;color:var(--gold);font-weight:700;margin-top:4px;">{{ badge|upper|cut:"_" }}</div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div style="color:var(--text2);font-size:13px;padding:20px;">Badges earn karne ke liye use karte raho! 🎯</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Virtual Pet Progress -->
+  <div class="card" style="text-align:center;">
+    <div class="card-title" style="margin-bottom:12px;">🐣 Pet Progress</div>
+    <div style="font-size:64px;margin:10px 0;">
+      {% if pet_stage == 'egg' %}🥚{% elif pet_stage == 'chick' %}🐣{% elif pet_stage == 'bird' %}🐦{% else %}🦅{% endif %}
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;">{{ pet_stage|capfirst }}</div>
+    <div style="color:var(--text2);font-size:13px;margin-bottom:16px;">{{ profile.xp_points }} XP earned</div>
+    <div style="font-size:12px;color:var(--text2);">
+      🥚 0 XP → 🐣 50 XP → 🐦 200 XP → 🦅 500 XP
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block extra_js %}
+const chartData = {{ chart_data|safe }};
+const ctx = document.getElementById('mainChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: chartData.map(d => d.date),
+    datasets: [
+      {label:'Sleep (hrs)',data:chartData.map(d=>d.sleep),borderColor:'#7c5cfc',backgroundColor:'rgba(124,92,252,0.1)',fill:true,tension:0.4,pointRadius:2},
+      {label:'Water',data:chartData.map(d=>d.water),borderColor:'#5cdffc',backgroundColor:'rgba(92,223,252,0.05)',fill:true,tension:0.4,pointRadius:2},
+      {label:'Mood',data:chartData.map(d=>d.mood),borderColor:'#3dfca0',backgroundColor:'rgba(61,252,160,0.05)',fill:true,tension:0.4,pointRadius:2},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#8891aa',font:{size:11}}}},
+    scales:{
+      x:{ticks:{color:'#8891aa',maxRotation:45,font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},
+      y:{ticks:{color:'#8891aa'},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}
+    }
+  }
+});
+{% endblock %}

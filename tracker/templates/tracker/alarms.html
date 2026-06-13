@@ -1,0 +1,60 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Smart Alarms{% endblock %}
+{% block page_title %}🔔 Smart Alarms{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Naya Alarm Set Karo</div>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">💡 Repeat days format: mon,tue,wed,thu,fri,sat,sun</div>
+        <button type="submit" class="btn btn-primary">Alarm Set Karo 🔔</button>
+      </form>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">Your Alarms</div>
+      {% for alarm in alarms %}
+      <div class="log-item" id="alarm-{{ alarm.id }}">
+        <div>
+          <div style="font-size:18px;font-family:'Syne',sans-serif;font-weight:700;">{{ alarm.alarm_time|time:"H:i" }}</div>
+          <div style="font-size:14px;">{{ alarm.label }}</div>
+          <div class="log-meta">{{ alarm.repeat_days }}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-sm {% if alarm.is_active %}btn-success{% else %}btn-outline{% endif %}" id="toggle-{{ alarm.id }}" onclick="toggleAlarm({{ alarm.id }})">
+            {% if alarm.is_active %}ON{% else %}OFF{% endif %}
+          </button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAlarm({{ alarm.id }})">🗑️</button>
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align:center;color:var(--text2);padding:20px;">Koi alarm set nahi! 🔔</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+function getCookie(n){let v=document.cookie.match('(^|;) ?'+n+'=([^;]*)(;|$)');return v?v[2]:null;}
+function toggleAlarm(id) {
+  fetch(`/alarms/toggle/${id}/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}})
+    .then(r=>r.json()).then(d=>{
+      const btn=document.getElementById('toggle-'+id);
+      btn.textContent=d.is_active?'ON':'OFF';
+      btn.className='btn btn-sm '+(d.is_active?'btn-success':'btn-outline');
+    });
+}
+function deleteAlarm(id) {
+  fetch(`/alarms/delete/${id}/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}})
+    .then(r=>r.json()).then(()=>{const el=document.getElementById('alarm-'+id);el.style.opacity='0';setTimeout(()=>el.remove(),300);});
+}
+{% endblock %}
